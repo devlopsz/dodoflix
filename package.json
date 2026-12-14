@@ -1,0 +1,10 @@
+{
+  "name": "dodoflix",
+  "version": "1.0.0-beta",
+  "private": true,
+  "description": "Biblioteca privada de filmes e séries com streaming local",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^5.1.0", "multer": "^2.0.2" }
+}
