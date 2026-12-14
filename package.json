@@ -1,6 +1,6 @@
 {
   "name": "dodoflix",
-  "version": "1.0.0-beta",
+  "version": "1.2.1",
   "private": true,
   "description": "Biblioteca privada de filmes e séries com streaming local",
   "main": "server.js",
