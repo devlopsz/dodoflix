@@ -56,7 +56,7 @@ async function backupKey(password,salt){const material=await crypto.subtle.impor
 function backupPreferences(accountId){const prefixes=[`dodoflix-progress-${accountId}-`,`dodoflix-list-${accountId}-`,`dodoflix-liked-${accountId}-`],entries=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&prefixes.some(prefix=>key.startsWith(prefix)))entries.push([key,localStorage.getItem(key)]);}return entries;}
 async function exportLocalBackup(){
   const account=localUsers().find(u=>u.id===state.user?.id);if(!account)throw Error('A conta local não foi encontrada.');
-  const password=prompt('Confirme sua senha local. Ela valida o backup; não será exportada em texto aberto. O arquivo incluirá seus vídeos e deve ser guardado em local privado.');if(password===null||password==='')return;
+  const password=prompt('Confirme sua senha local para proteger os dados da conta e dos perfis. Vídeos e capas serão incluídos no formato original; guarde o arquivo em local privado. A senha não será exportada em texto aberto.');if(password===null||password==='')return;
   if(await localPasswordHash(password,account.salt)!==account.passwordHash)throw Error('Senha incorreta. O backup não foi criado.');
   const library=readLocalLibrary(account.id),keys=[...(account.profiles||[]).map(p=>p.avatarKey),...library.flatMap(m=>[m.posterKey,m.backdropKey,m.videoKey,...(m.episodes||[]).map(e=>e.videoKey)])].filter(Boolean),uniqueKeys=[...new Set(keys)],assets=[],assetBlobs=[];
   for(const key of uniqueKeys){const blob=await fileDb('get',key);if(!blob)throw Error('Um arquivo da biblioteca não está disponível; sincronização cancelada.');assets.push({key,size:blob.size,type:blob.type||'application/octet-stream'});assetBlobs.push(blob);}
