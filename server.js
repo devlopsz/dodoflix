@@ -68,7 +68,7 @@ app.get('/api/catalog', requireUser, (req, res) => {
   res.json({ media: list });
 });
 app.get('/api/search', requireUser, (req, res) => { const q = String(req.query.q || '').toLocaleLowerCase('pt-BR'); const db = readDb(); const media = db.media.filter(m => (req.user.role === 'admin' || m.ownerId === req.user.id || m.visibility === 'shared') && `${m.title} ${m.description} ${m.genre}`.toLocaleLowerCase('pt-BR').includes(q)).map(cleanMedia); res.json({ media }); });
-app.get('/uploads/:filename', requireUser, (req, res) => { const db=readDb(); const url=`/uploads/${path.basename(req.params.filename)}`; const allowed=db.media.some(m=>(req.user.role==='admin'||m.ownerId===req.user.id||m.visibility==='shared')&&(m.poster===url||m.backdrop===url))||db.users.some(u=>u.id===req.user.id&&u.profiles?.some(p=>p.avatar===url)); if(!allowed)return res.status(404).end(); res.sendFile(path.join(FILES,path.basename(req.params.filename))); });
+app.get('/uploads/:filename', requireUser, (req, res) => { const db=readDb(); const url=`/uploads/${path.basename(req.params.filename)}`; const allowed=db.media.some(m=>(req.user.role==='admin'||m.ownerId===req.user.id||m.visibility==='shared')&&(m.poster===url||m.backdrop===url||m.episodes?.some(e=>e.thumbnail===url)))||db.users.some(u=>u.id===req.user.id&&u.profiles?.some(p=>p.avatar===url)); if(!allowed)return res.status(404).end(); res.sendFile(path.join(FILES,path.basename(req.params.filename))); });
 
 const storage = multer.diskStorage({ destination: (_req,_file,cb) => cb(null, FILES), filename: (_req,file,cb) => cb(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase().slice(0,10)}`) });
 const upload = multer({ storage, limits: { fileSize: Number(process.env.MAX_UPLOAD_BYTES || 20 * 1024 * 1024 * 1024), files: 3 }, fileFilter: (_req,file,cb) => {
@@ -99,11 +99,11 @@ app.post('/api/media', requireUser, upload.fields([{ name: 'video', maxCount: 1 
   const item = { id: crypto.randomUUID(), ownerId: req.user.id, title, type, description: String(req.body.description || '').trim(), year: String(req.body.year || '').trim(), genre: String(req.body.genre || '').trim(), ageRating: String(req.body.ageRating || 'Livre'), poster: fileUrl(files.poster?.[0]), backdrop: fileUrl(files.backdrop?.[0]), videoFile: video?.filename || '', episodes: [], visibility: 'private', createdAt: new Date().toISOString() };
   const db = readDb(); db.media.push(item); writeDb(db); res.status(201).json({ media: cleanMedia(item) });
 });
-app.post('/api/media/:id/episodes', requireUser, upload.single('video'), (req, res) => {
+app.post('/api/media/:id/episodes', requireUser, upload.fields([{ name: 'video', maxCount: 1 }, { name: 'thumbnail', maxCount: 1 }]), (req, res) => {
   const db = readDb(); const item = db.media.find(m => m.id === req.params.id); if (!item) return res.status(404).json({ error: 'Série não encontrada.' }); if (!canEdit(item, req.user)) return res.status(403).json({ error: 'Você não pode editar esta série.' });
-  if (item.type !== 'series') return res.status(400).json({ error: 'Este título não é uma série.' }); if (!req.file) return res.status(400).json({ error: 'Escolha o arquivo do episódio.' });
+  if (item.type !== 'series') return res.status(400).json({ error: 'Este título não é uma série.' }); const files=req.files||{}; const video=files.video?.[0]; const thumbnail=files.thumbnail?.[0]; if (!video) return res.status(400).json({ error: 'Escolha o arquivo do episódio.' });
   const season = Math.max(1, Number(req.body.season) || 1); const number = Math.max(1, Number(req.body.number) || 1);
-  item.episodes.push({ id: crypto.randomUUID(), season, number, title: String(req.body.title || `Episódio ${number}`).trim(), description: String(req.body.description || '').trim(), videoFile: req.file.filename, createdAt: new Date().toISOString() }); item.episodes.sort((a,b) => a.season-b.season || a.number-b.number); writeDb(db); res.status(201).json({ media: cleanMedia(item) });
+  item.episodes.push({ id: crypto.randomUUID(), season, number, title: String(req.body.title || `Episódio ${number}`).trim(), description: String(req.body.description || '').trim(), videoFile: video.filename, thumbnail: fileUrl(thumbnail), createdAt: new Date().toISOString() }); item.episodes.sort((a,b) => a.season-b.season || a.number-b.number); writeDb(db); res.status(201).json({ media: cleanMedia(item) });
 });
 app.put('/api/media/:id', requireUser, (req, res) => {
   const db = readDb(); const item = db.media.find(m => m.id === req.params.id); if (!item) return res.status(404).json({ error: 'Título não encontrado.' }); if (!canEdit(item, req.user)) return res.status(403).json({ error: 'Você não pode editar este título.' });
@@ -111,7 +111,7 @@ app.put('/api/media/:id', requireUser, (req, res) => {
 });
 app.delete('/api/media/:id', requireUser, (req, res) => {
   const db = readDb(); const item = db.media.find(m => m.id === req.params.id); if (!item) return res.status(404).json({ error: 'Título não encontrado.' }); if (!canEdit(item, req.user)) return res.status(403).json({ error: 'Você não pode remover este título.' });
-  for (const filename of [item.videoFile, item.poster?.split('/').pop(), item.backdrop?.split('/').pop(), ...(item.episodes || []).map(e => e.videoFile)]) if (filename) { const file = path.join(FILES, path.basename(filename)); if (fs.existsSync(file)) fs.unlinkSync(file); }
+  for (const filename of [item.videoFile, item.poster?.split('/').pop(), item.backdrop?.split('/').pop(), ...(item.episodes || []).flatMap(e => [e.videoFile, e.thumbnail?.split('/').pop()])]) if (filename) { const file = path.join(FILES, path.basename(filename)); if (fs.existsSync(file)) fs.unlinkSync(file); }
   db.media = db.media.filter(m => m.id !== item.id); writeDb(db); res.json({ ok: true });
 });
 app.get('/media/:id', requireUser, (req, res) => {
