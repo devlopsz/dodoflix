@@ -70,3 +70,18 @@ main{min-height:100vh}.hero{height:min(88vh,900px);min-height:570px;position:rel
 .season-form button{grid-column:3;justify-self:start}
 @media(max-width:760px){.nav-link{padding:8px 11px;min-height:38px;font-size:12px}.episode-select{grid-template-columns:28px minmax(88px,30vw) minmax(0,1fr) 28px;gap:10px;min-height:104px;padding:12px 7px}.episode-copy b{font-size:13px}.episode-copy small{font-size:11px;line-height:1.4;-webkit-line-clamp:3}.episode-number{font-size:13px}.episode-play{width:28px;height:28px}.season-form{grid-template-columns:80px 80px minmax(0,1fr)}.episode-admin-item{grid-template-columns:90px minmax(0,1fr)}}
 @media(max-width:620px){.nav-link{padding:7px 9px;min-height:34px;font-size:11px}.episode-select{grid-template-columns:24px minmax(78px,28vw) minmax(0,1fr) 24px;gap:8px;min-height:94px;padding:10px 4px}.episode-copy{gap:5px}.episode-copy b{font-size:12px}.episode-copy small{-webkit-line-clamp:3}.episode-play{width:24px;height:24px}.episode-play svg{width:12px;height:12px}.season-form{grid-template-columns:68px 68px minmax(0,1fr);gap:7px}.season-form-description,.season-form-file{grid-column:1/-1}.season-form-title{grid-column:1/-1}.season-form button{grid-column:1/-1}.episode-admin-item{grid-template-columns:78px minmax(0,1fr);gap:9px}}
+
+/* Navigation pills keep the wide spacing across every route and viewport. */
+.nav{gap:clamp(7px,1vw,16px)}
+.nav-link{padding:10px 20px!important;min-height:46px;font-size:15px!important}
+.episode-select{grid-template-columns:44px clamp(170px,22vw,240px) minmax(0,1fr) 90px;gap:18px;min-height:136px;padding:17px 15px}
+.episode-thumb{isolation:isolate}
+.episode-thumb:after{content:'';position:absolute;inset:0;background:#0006;opacity:0;transition:opacity .18s}
+.episode-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;background:#1119;opacity:0}
+.episode-play svg{width:17px;height:17px}
+.episode-select:hover .episode-thumb:after,.episode-select:focus-visible .episode-thumb:after{opacity:1}
+.episode-select:hover .episode-play,.episode-select:focus-visible .episode-play{opacity:1;background:#111b}
+.episode-duration{color:#bcbcbc;font-size:13px;text-align:right;white-space:nowrap}
+@media(max-width:1050px){.nav{gap:7px}.nav-link{padding:9px 16px!important;font-size:14px!important}}
+@media(max-width:760px){.topbar-main{gap:7px}.nav{gap:5px}.nav-link{padding:9px 14px!important;min-height:40px;font-size:12px!important}.episode-select{grid-template-columns:34px minmax(88px,28vw) minmax(0,1fr) 66px;gap:11px;min-height:112px;padding:13px 8px}.episode-duration{font-size:11px}.episode-play{width:34px;height:34px}.episode-play svg{width:14px;height:14px}}
+@media(max-width:620px){.nav{gap:4px}.nav-link{padding:8px 12px!important;min-height:36px;font-size:11px!important}.episode-select{grid-template-columns:30px minmax(76px,25vw) minmax(0,1fr) 54px;gap:8px;min-height:100px;padding:11px 5px}.episode-number{font-size:12px}.episode-copy{gap:5px}.episode-copy b{font-size:12px}.episode-copy small{font-size:10px;line-height:1.35;-webkit-line-clamp:3}.episode-duration{font-size:10px}.episode-play{width:28px;height:28px}.episode-play svg{width:12px;height:12px}}
